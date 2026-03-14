@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agri KNF - NF Solution Calculators</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ── CSS Variables ── */
+        :root {
+            --bg-primary: #F9F9F5;
+            --bg-secondary: #F0EBE0;
+            --bg-white: #FFFFFF;
+            --sage-green: #8A9A5B;
+            --sage-light: #A8B87C;
+            --sage-dark: #6B7A45;
+            --earth-brown: #4A403A;
+            --text-primary: #2F2F2F;
+            --text-secondary: #5A5A5A;
+            --text-muted: #8A8A8A;
+            --border-color: #E5E0D5;
+            --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.06);
+            --shadow-medium: 0 8px 30px rgba(0, 0, 0, 0.08);
+            --radius-sm: 6px;
+            --radius-md: 12px;
+            --font-display: 'Playfair Display', Georgia, serif;
+            --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; font-size: 16px; }
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            line-height: 1.7;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ── Header ── */
+        .header {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1000;
+            background: rgba(249, 249, 245, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+        .logo-icon { font-size: 1.5rem; }
+        .logo-text {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+        }
+
+        /* ── Section ── */
+        .section {
+            padding: 120px 0;
+        }
+        .page-section {
+            padding-top: 200px;
+        }
+        .section-header {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 70px;
+        }
+        .section-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--sage-green);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 16px;
+        }
+        .section-title {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 4vw, 2.75rem);
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            letter-spacing: -0.02em;
+        }
+        .section-description {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        /* ── Tabs ── */
+        .calculator-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 12px 24px;
+            font-family: var(--font-body);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            transition: all 0.3s ease;
+        }
+        .tab-btn:hover {
+            border-color: var(--sage-green);
+            color: var(--sage-green);
+        }
+        .tab-btn.active {
+            background: var(--sage-green);
+            border-color: var(--sage-green);
+            color: white;
+        }
+
+        /* ── Calculator panels ── */
+        .calculator-container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .calculator-panel {
+            display: none;
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            animation: fadeIn 0.3s ease;
+        }
+        .calculator-panel.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .calc-header {
+            padding: 28px 32px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .calc-header h3 {
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .calc-badge {
+            font-size: 0.75rem;
+            color: var(--sage-green);
+            background: rgba(138, 154, 91, 0.1);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+        .calc-body { padding: 32px; }
+
+        /* ── Input section ── */
+        .calc-input-section { margin-bottom: 32px; }
+        .calc-input-section label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .input-group {
+            display: flex;
+            gap: 12px;
+        }
+        .input-group input {
+            flex: 1;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 16px 20px;
+            font-family: var(--font-display);
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--sage-green);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--sage-green);
+            background: var(--bg-white);
+        }
+        .input-group select {
+            background: var(--bg-white);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 16px 20px;
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            min-width: 120px;
+        }
+        .input-group select:focus {
+            outline: none;
+            border-color: var(--sage-green);
+        }
+
+        /* ── Result cards ── */
+        .calc-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .result-card {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        .result-value {
+            display: block;
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 600;
+            color: var(--sage-green);
+            line-height: 1;
+        }
+        .result-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 8px;
+            display: block;
+        }
+
+        /* ── Note ── */
+        .calc-note {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            background: var(--bg-primary);
+            padding: 16px 20px;
+            border-radius: var(--radius-sm);
+            border-left: 3px solid var(--sage-green);
+        }
+
+        /* ── Footer ── */
+        .footer {
+            background: var(--earth-brown);
+            color: rgba(255, 255, 255, 0.8);
+            padding: 40px 0 30px;
+            text-align: center;
+        }
+        .footer-logo {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: white;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .footer p {
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            .page-section { padding-top: 140px; }
+            .calculator-tabs { gap: 6px; }
+            .tab-btn { padding: 10px 16px; font-size: 0.8rem; }
+            .calc-body { padding: 24px; }
+            .input-group { flex-direction: column; }
+            .calc-results { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media print {
+            .header { display: none; }
+            .footer { display: none; }
+            .calculator-tabs { display: none; }
+            .page-section { padding-top: 20px; }
+            body { background: white; }
+            .calculator-panel { display: block !important; border: 1px solid #ccc; margin-bottom: 20px; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <a href="#" class="logo">
+                <span class="logo-icon">&#x1F331;</span>
+                <span class="logo-text">Agri KNF</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- NF Solution Calculators -->
+    <section class="section page-section">
+        <div class="container">
+            <div class="section-header">
+                <p class="section-label">Natural Farming</p>
+                <h2 class="section-title">Solution Calculators</h2>
+                <p class="section-description">Select a solution below, enter your water volume in gallons, and get
+                    precise ml measurements for each input.</p>
+            </div>
+
+            <div class="calculator-tabs" id="solutionTabs">
+                <button class="tab-btn active" data-tab="soil-foundation">Soil Foundation</button>
+                <button class="tab-btn" data-tab="maintenance">Maintenance</button>
+                <button class="tab-btn" data-tab="enhanced-ripening">Enhanced Ripening</button>
+                <button class="tab-btn" data-tab="type-iii">Type III</button>
+                <button class="tab-btn" data-tab="type-ii">Type II</button>
+                <button class="tab-btn" data-tab="changeover">Changeover</button>
+                <button class="tab-btn" data-tab="imo3">IMO 3</button>
+                <button class="tab-btn" data-tab="imo4">IMO 4</button>
+                <button class="tab-btn" data-tab="liquid-imo">Liquid IMO</button>
+                <button class="tab-btn" data-tab="fermented-sw">Fermented SW</button>
+            </div>
+
+            <div class="calculator-container" id="calculatorContainer"></div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <span class="footer-logo">&#x1F331; Agri KNF</span>
+            <p>Natural Farming Solution Calculators</p>
+        </div>
+    </footer>
+
+    <script>
+        const GALLON_TO_ML = 3785.41;
+
+        const calculators = {
+            'soil-foundation': {
+                title: 'Soil Foundation',
+                badge: '1 week before planting',
+                rows: [
+                    { input: 'OHN', ratio: '1:1000' },
+                    { input: 'FPJ', ratio: '1:500' },
+                    { input: 'BRV', ratio: '1:500' },
+                    { input: 'SW', ratio: '1:30' }
+                ],
+                note: 'Cut cover crop after IMO 4 application.'
+            },
+            'maintenance': {
+                title: 'Maintenance / Seed Treatment',
+                badge: 'Regular use',
+                rows: [
+                    { input: 'OHN', ratio: '1:1000' },
+                    { input: 'FPJ', ratio: '1:500' },
+                    { input: 'BRV', ratio: '1:500' }
+                ]
+            },
+            'enhanced-ripening': {
+                title: 'Enhanced Ripening',
+                badge: 'Fruiting stage',
+                rows: [
+                    { input: 'OHN', ratio: '1:1000' },
+                    { input: 'FPJ', ratio: '1:500' },
+                    { input: 'BRV', ratio: '1:500' },
+                    { input: 'SW', ratio: '1:30' },
+                    { input: 'WCA', ratio: '1:1000' }
+                ],
+                note: 'Stop BRV 2 weeks before harvest.'
+            },
+            'type-iii': {
+                title: 'Type III / Reproductive Growth',
+                badge: 'Flowering phase',
+                rows: [
+                    { input: 'OHN', ratio: '1:1000' },
+                    { input: 'FPJ', ratio: '1:500' },
+                    { input: 'BRV', ratio: '1:500' },
+                    { input: 'WCA', ratio: '1:1000' }
+                ]
+            },
+            'type-ii': {
+                title: 'Type II / Vegetative Growth',
+                badge: 'Growth phase',
+                rows: [
+                    { input: 'OHN', ratio: '1:1000' },
+                    { input: 'FPJ', ratio: '1:500' },
+                    { input: 'BRV', ratio: '1:500' },
+                    { input: 'FAA', ratio: '1:1000' }
+                ]
+            },
+            'changeover': {
+                title: 'Changeover Period',
+                badge: 'Transition phase',
+                rows: [
+                    { input: 'OHN', ratio: '1:1000' },
+                    { input: 'FPJ', ratio: '1:500' },
+                    { input: 'BRV', ratio: '1:500' },
+                    { input: 'WCAP/WCP', ratio: '1:1000' }
+                ]
+            },
+            'imo3': {
+                title: 'IMO 3',
+                badge: 'Soil inoculant',
+                rows: [
+                    { input: 'OHN', ratio: '1:1000' },
+                    { input: 'FPJ', ratio: '1:500' },
+                    { input: 'BRV', ratio: '1:500' },
+                    { input: 'Humic Acid', ratio: '1:750' },
+                    { input: 'SW', ratio: '1:20' }
+                ],
+                note: 'Add water and IMO 2 as base.'
+            },
+            'imo4': {
+                title: 'IMO 4',
+                badge: 'Soil inoculant',
+                rows: [
+                    { input: 'OHN', ratio: '1:1000' },
+                    { input: 'FPJ', ratio: '1:500' },
+                    { input: 'BRV', ratio: '1:500' },
+                    { input: 'Humic Acid', ratio: '1:750' },
+                    { input: 'SW', ratio: '1:20' }
+                ],
+                note: 'Add water and IMO 2 as base.'
+            },
+            'liquid-imo': {
+                title: 'Liquid IMO (LIMO)',
+                badge: 'Liquid inoculant',
+                rows: [
+                    { input: 'OHN', ratio: '1:1000' },
+                    { input: 'FPJ', ratio: '1:500' },
+                    { input: 'BRV', ratio: '1:500' },
+                    { input: 'Humic Acid', ratio: '1:750' },
+                    { input: 'SW', ratio: '1:20' }
+                ],
+                note: 'Add IMO 2, 3, or 4 as base.'
+            },
+            'fermented-sw': {
+                title: 'Fermented Sea Water',
+                badge: 'Mineral boost',
+                rows: [
+                    { input: 'FPJ', ratio: '1:300' },
+                    { input: 'LAB', ratio: '1:700' },
+                    { input: 'SW', ratio: '1:30' }
+                ],
+                note: 'Ready after 24 hours.'
+            }
+        };
+
+        function parseRatio(r) {
+            const p = r.split(':');
+            return p.length === 2 ? parseFloat(p[0]) / parseFloat(p[1]) : 0;
+        }
+
+        function fmt(n) {
+            const v = parseFloat(n);
+            if (isNaN(v)) return '0';
+            if (v === Math.floor(v)) return v.toString();
+            return parseFloat(v.toFixed(2)).toString();
+        }
+
+        function buildPanels() {
+            const c = document.getElementById('calculatorContainer');
+            Object.keys(calculators).forEach((key, i) => {
+                const calc = calculators[key];
+                const active = i === 0 ? ' active' : '';
+                const results = calc.rows.map(r => {
+                    const id = key + '-' + r.input.toLowerCase().replace(/[^a-z0-9]/g, '');
+                    return `<div class="result-card">
+                        <span class="result-value" id="${id}" data-ratio="${r.ratio}" data-key="${key}">0</span>
+                        <span class="result-label">ml ${r.input}</span>
+                    </div>`;
+                }).join('');
+                const note = calc.note ? `<p class="calc-note">${calc.note}</p>` : '';
+                c.insertAdjacentHTML('beforeend', `
+                    <div class="calculator-panel${active}" id="${key}">
+                        <div class="calc-header">
+                            <h3>${calc.title}</h3>
+                            <span class="calc-badge">${calc.badge}</span>
+                        </div>
+                        <div class="calc-body">
+                            <div class="calc-input-section">
+                                <label for="${key}-gallons">Water Volume</label>
+                                <div class="input-group">
+                                    <input type="number" id="${key}-gallons" value="1" min="0.1" step="0.1" data-key="${key}">
+                                    <select id="${key}-unit" data-key="${key}">
+                                        <option value="gallons">Gallons</option>
+                                        <option value="liters">Liters</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="calc-results">${results}</div>
+                            ${note}
+                        </div>
+                    </div>`);
+            });
+        }
+
+        function calcKey(key) {
+            const inp = document.getElementById(key + '-gallons');
+            const sel = document.getElementById(key + '-unit');
+            if (!inp || !sel) return;
+            const val = parseFloat(inp.value) || 0;
+            const gal = sel.value === 'liters' ? val / 3.78541 : val;
+            const ml = gal * GALLON_TO_ML;
+            calculators[key].rows.forEach(r => {
+                const el = document.getElementById(key + '-' + r.input.toLowerCase().replace(/[^a-z0-9]/g, ''));
+                if (el) el.textContent = fmt((ml * parseRatio(r.ratio)).toFixed(1));
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            buildPanels();
+
+            // Tabs
+            document.querySelectorAll('#solutionTabs .tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('#solutionTabs .tab-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    document.querySelectorAll('.calculator-panel').forEach(p => {
+                        p.classList.toggle('active', p.id === btn.dataset.tab);
+                    });
+                });
+            });
+
+            // Inputs
+            document.querySelectorAll('.calc-input-section input, .calc-input-section select').forEach(el => {
+                const key = el.dataset.key;
+                el.addEventListener('input', () => calcKey(key));
+                el.addEventListener('change', () => calcKey(key));
+            });
+
+            // Initial calc
+            Object.keys(calculators).forEach(calcKey);
+        });
+    </script>
+</body>
+
+</html>
